@@ -7,6 +7,7 @@
 [![React](https://img.shields.io/badge/React-18.3-61dafb.svg)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38bdf8.svg)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mmansori85/clinic-scheduler)
 
 ---
 
@@ -92,9 +93,10 @@ You do **not** need to install Node.js, PostgreSQL, or run SQL commands manually
 5. To stop the app later (preserving all database data), double-click **`stop.bat`** (or run `./stop.sh`).
 
 ### Option B: One-Click Cloud Deployment (Render — Free HTTPS Hosting)
-1. Push this repository to GitHub (or GitLab).
-2. Go to [Render Blueprints](https://dashboard.render.com/select-repo?type=blueprint) and connect your repository.
-3. Render reads **`render.yaml`** and automatically provisions:
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mmansori85/clinic-scheduler)
+
+1. Click the **Deploy to Render** button above (or go to [Render Blueprints](https://dashboard.render.com/select-repo?type=blueprint)).
+2. Render reads **`render.yaml`** and automatically provisions:
    - A managed **PostgreSQL** database (`clinic-scheduler-db`)
    - Auto-generated cryptographic secrets (`JWT_SECRET`, `NATIONAL_ID_ENCRYPTION_KEY`, `NATIONAL_ID_HMAC_SECRET`)
    - A unified HTTPS web service hosting both the React frontend and Fastify API + WebSockets.
