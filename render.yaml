@@ -1,0 +1,38 @@
+# One-Click Cloud Deployment Blueprint for Render (https://render.com)
+# Built by aminestman & Antigravity
+# Automatically provisions PostgreSQL, generates cryptographic keys, builds frontend & backend,
+# runs database initialization on first boot, and serves the app over HTTPS.
+
+databases:
+  - name: clinic-scheduler-db
+    databaseName: ortho_db
+    user: ortho_user
+    plan: free
+
+services:
+  - type: web
+    name: clinic-scheduler
+    runtime: node
+    plan: free
+    buildCommand: >
+      cd frontend && npm ci && npm run build &&
+      cd ../backend && npm ci && npm run build
+    startCommand: cd backend && node dist/server.js
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_DIST_PATH
+        value: ../frontend/dist
+      - key: AVAILABILITY_POLICY
+        value: reject
+      - key: DATABASE_URL
+        fromDatabase:
+          name: clinic-scheduler-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NATIONAL_ID_ENCRYPTION_KEY
+        generateValue: true
+      - key: NATIONAL_ID_HMAC_SECRET
+        generateValue: true

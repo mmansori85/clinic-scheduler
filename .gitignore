@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment secrets (auto-generated per machine by start.bat / start.sh)
+.env
+.env.local
+backend/.env
+frontend/.env
+
+# Packaged archives & personal notes
+*.zip
+note by Amin.txt
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

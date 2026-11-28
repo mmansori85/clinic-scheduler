@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ortho_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ortho_db
+      POSTGRES_USER: ortho_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ortho_local_dev_password}
+    volumes:
+      - ortho_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ortho_user -d ortho_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ortho_api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      HOST: 0.0.0.0
+      DATABASE_URL: postgresql://ortho_user:${POSTGRES_PASSWORD:-ortho_local_dev_password}@postgres:5432/ortho_db
+      JWT_SECRET: ${JWT_SECRET:-change-me-jwt-secret}
+      NATIONAL_ID_ENCRYPTION_KEY: ${NATIONAL_ID_ENCRYPTION_KEY:-change-me-encryption-key}
+      NATIONAL_ID_HMAC_SECRET: ${NATIONAL_ID_HMAC_SECRET:-change-me-hmac-secret}
+      AVAILABILITY_POLICY: ${AVAILABILITY_POLICY:-reject}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/api/v1/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ortho_web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:80"
+
+volumes:
+  ortho_pgdata:

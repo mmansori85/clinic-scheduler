@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-50: 240 247 255;
+  --brand-100: 224 239 254;
+  --brand-200: 186 224 253;
+  --brand-300: 124 199 251;
+  --brand-400: 54 171 247;
+  --brand-500: 12 143 233;
+  --brand-600: 1 113 199;
+  --brand-700: 2 91 162;
+  --brand-800: 6 77 133;
+  --brand-900: 11 64 110;
+  --brand-950: 7 41 73;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .font-farsi, [dir="rtl"] {
+    font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Tahoma', 'Segoe UI', Arial, sans-serif !important;
+  }
+}
