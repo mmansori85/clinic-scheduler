@@ -11,8 +11,10 @@ build/
 backend/.env
 frontend/.env
 
-# Packaged archives & personal notes
+# Packaged archives, offline Docker tarballs & personal notes
 *.zip
+*.tar
+offline-images/
 note by Amin.txt
 
 # Logs & OS files

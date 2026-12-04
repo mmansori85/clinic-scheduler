@@ -46,15 +46,40 @@ EOF
   echo ""
 fi
 
-# Load APP_PORT (default 8080)
+# Load APP_PORT & optional IMAGE_REGISTRY from .env
 APP_PORT=$(grep -E '^APP_PORT=' .env | cut -d '=' -f2 || echo "8080")
 APP_PORT=${APP_PORT:-8080}
+IMAGE_REGISTRY=$(grep -E '^IMAGE_REGISTRY=' .env | cut -d '=' -f2 || true)
 
-# 4. Build and start containers
-echo "[*] Starting Clinic Scheduler (Database, API, and Web Interface)..."
-echo "    Note: The first launch may take 2-4 minutes while components download."
-echo ""
-docker compose up -d --build
+# 4. Offline USB bundle vs. online build with automatic mirror fallback
+OFFLINE_TAR="offline-images/clinic-scheduler-images.tar"
+if [ -f "$OFFLINE_TAR" ]; then
+  echo "[*] Offline USB image bundle detected! (Zero internet required)"
+  if ! docker image inspect postgres:16-alpine >/dev/null 2>&1 || \
+     ! docker image inspect clinic-scheduler-api:latest >/dev/null 2>&1 || \
+     ! docker image inspect clinic-scheduler-web:latest >/dev/null 2>&1; then
+    echo "[*] Loading pre-built Docker images from $OFFLINE_TAR ..."
+    docker load -i "$OFFLINE_TAR"
+  else
+    echo "[+] Pre-built Docker images already loaded locally."
+  fi
+
+  echo "[*] Starting Clinic Scheduler in 100% Offline Mode..."
+  docker compose up -d --no-build
+else
+  echo "[*] Starting Clinic Scheduler (Database, API, and Web Interface)..."
+  echo "    Note: The first launch may take 2-4 minutes while components download."
+  echo ""
+  if ! docker compose up -d --build; then
+    if [ -z "$IMAGE_REGISTRY" ]; then
+      echo ""
+      echo "[!] Direct Docker Hub connection failed. Retrying via ArvanCloud mirror (docker.arvancloud.ir)..."
+      IMAGE_REGISTRY="docker.arvancloud.ir/" POSTGRES_IMAGE="docker.arvancloud.ir/postgres:16-alpine" docker compose up -d --build
+    else
+      exit 1
+    fi
+  fi
+fi
 
 # 5. Wait for health check
 echo ""

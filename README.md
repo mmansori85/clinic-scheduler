@@ -119,10 +119,14 @@ git push -u origin main
 ```
 *(Replace `clinic-scheduler` with whatever repository name you create on `github.com/mmansori85`.)*
 
-### Sharing via USB Drive (Offline Transfer)
-1. On Windows, double-click **`package-for-usb.bat`** in the project root.
-2. It creates a clean, lightweight **`ClinicScheduler-Portable.zip`** (~200 KB, without `node_modules` or local secrets) in the parent folder.
-3. Copy the ZIP onto a USB drive. On any target Windows, macOS, or Linux machine with Docker Desktop, extract the ZIP and run **`start.bat`** (or `./start.sh`).
+### Sharing via USB Drive (Online Lightweight ZIP vs. 100% Offline Bundle)
+1. **Option 1 — 100% Offline USB Bundle (Recommended for Clinic PCs with No Internet):**
+   - On a machine with Docker Desktop & internet, double-click **`export-offline-usb.bat`** (Windows) or run `./export-offline-usb.sh` (macOS/Linux).
+   - It pulls/builds all 3 Docker images (`postgres:16-alpine`, API, and Web) and exports them into **`..\ClinicScheduler-Offline-USB\offline-images\clinic-scheduler-images.tar`**.
+   - Copy the `ClinicScheduler-Offline-USB` folder onto a USB drive. On any target clinic PC with Docker Desktop, double-click **`start.bat`** (or `./start.sh`) — it loads the pre-built images automatically and starts **100% offline**.
+2. **Option 2 — Lightweight Source ZIP (Target PC Has Internet):**
+   - On Windows, double-click **`package-for-usb.bat`** in the project root to create **`ClinicScheduler-Portable.zip`** (~215 KB) in the parent folder.
+   - Extract the ZIP on the target PC and run **`start.bat`** (or `./start.sh`). If Docker Hub is restricted, the launcher automatically falls back to `docker.arvancloud.ir/`.
 
 ---
 

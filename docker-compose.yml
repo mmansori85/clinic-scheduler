@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:16-alpine
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
     container_name: ortho_postgres
     restart: unless-stopped
     environment:
@@ -16,9 +16,12 @@ services:
       retries: 10
 
   api:
+    image: clinic-scheduler-api:latest
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        IMAGE_REGISTRY: ${IMAGE_REGISTRY:-}
     container_name: ortho_api
     restart: unless-stopped
     depends_on:
@@ -40,9 +43,12 @@ services:
       retries: 10
 
   web:
+    image: clinic-scheduler-web:latest
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        IMAGE_REGISTRY: ${IMAGE_REGISTRY:-}
     container_name: ortho_web
     restart: unless-stopped
     depends_on:

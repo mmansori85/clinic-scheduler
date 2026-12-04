@@ -1,5 +1,6 @@
 # Stage 1: Build TypeScript
-FROM node:20-alpine AS builder
+ARG IMAGE_REGISTRY=
+FROM ${IMAGE_REGISTRY}node:20-alpine AS builder
 WORKDIR /app
 COPY package*.json tsconfig.json ./
 RUN npm ci
@@ -7,7 +8,7 @@ COPY src/ ./src
 RUN npm run build
 
 # Stage 2: Minimal Production Runtime
-FROM node:20-alpine AS runner
+FROM ${IMAGE_REGISTRY}node:20-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 COPY package*.json ./
