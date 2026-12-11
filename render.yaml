@@ -1,5 +1,4 @@
 # One-Click Cloud Deployment Blueprint for Render (https://render.com)
-# Built by aminestman & Antigravity
 # Automatically provisions PostgreSQL, generates cryptographic keys, builds frontend & backend,
 # runs database initialization on first boot, and serves the app over HTTPS.
 

@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-title Clinic Scheduler - Package Clean USB Archive (by aminestman)
+title Clinic Scheduler - Package Clean USB Archive
 
 echo Creating a lightweight portable ZIP archive for USB sharing...
 echo Excludes node_modules, dist, .env secrets, offline-images, and local logs.

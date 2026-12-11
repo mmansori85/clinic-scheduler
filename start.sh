@@ -4,7 +4,6 @@ cd "$(dirname "$0")"
 
 echo "========================================================"
 echo "  Clinic Scheduler — Appointment & Surgery Platform"
-echo "  Developed by aminestman & Antigravity"
 echo "  One-Click Setup & Launcher (macOS / Linux)"
 echo "========================================================"
 echo ""
@@ -102,7 +101,7 @@ fi
 
 echo ""
 echo "========================================================"
-echo "  Clinic Scheduler (by aminestman) is READY!"
+echo "  Clinic Scheduler is READY!"
 echo "========================================================"
 echo "  URL:  http://localhost:${APP_PORT}"
 echo ""

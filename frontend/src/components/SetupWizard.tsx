@@ -400,13 +400,6 @@ export const SetupWizard: React.FC<Props> = ({ onComplete }) => {
             <span>{saving ? t('saving') : t('setup_complete_btn')}</span>
             <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </button>
-
-          <div className="pt-2 text-center text-[11px] text-slate-400">
-            {language === 'fa' ? 'طراحی و توسعه توسط ' : 'Built by '}
-            <span className="font-semibold text-slate-500">aminestman</span>
-            {language === 'fa' ? ' و ' : ' & '}
-            <span className="font-semibold text-slate-500">Antigravity</span>
-          </div>
         </form>
       </div>
     </div>

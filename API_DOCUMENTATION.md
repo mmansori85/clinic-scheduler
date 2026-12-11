@@ -1,7 +1,7 @@
 # Clinic Scheduler REST API Reference
-### Version: 1.1.0 — Production Clinical Contract (Developed by aminestman & Antigravity)
+### Version: 1.1.0 — Production Clinical Contract
 
-This document provides the definitive REST API specification for **Clinic Scheduler**, a white-label medical and surgical appointment management platform created by **[aminestman](https://github.com/mmansori85)** in collaboration with **Antigravity**.
+This document provides the definitive REST API specification for **Clinic Scheduler**, a white-label medical and surgical appointment management platform.
 
 ---
 

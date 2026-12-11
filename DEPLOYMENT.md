@@ -1,5 +1,5 @@
 # Clinic Scheduler Production Deployment Guide
-### Enterprise Architecture, Security Hardening & Operations Manual — by aminestman & Antigravity
+### Enterprise Architecture, Security Hardening & Operations Manual
 
 ---
 

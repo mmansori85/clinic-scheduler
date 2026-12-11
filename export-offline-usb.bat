@@ -1,7 +1,7 @@
 @echo off
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
-title Clinic Scheduler - Offline USB Bundle Exporter (by aminestman)
+title Clinic Scheduler - Offline USB Bundle Exporter
 
 echo ========================================================
 echo   Clinic Scheduler - 100%% Offline USB Bundle Creator
@@ -71,20 +71,18 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-powershell -NoProfile -Command ^
-  "$tar = Resolve-Path '..\ClinicScheduler-Offline-USB\offline-images\clinic-scheduler-images.tar';" ^
-  "$mb = [math]::Round((Get-Item $tar).Length / 1MB, 1);" ^
-  "Write-Host '';" ^
-  "Write-Host '========================================================';" ^
-  "Write-Host '  OFFLINE USB BUNDLE READY!';" ^
-  "Write-Host '========================================================';" ^
-  "Write-Host ('  Folder:   ' + (Split-Path -Parent (Split-Path -Parent $tar)));" ^
-  "Write-Host ('  Tarball:  ' + $tar + ' (' + $mb + ' MB)');" ^
-  "Write-Host '';" ^
-  "Write-Host '  Copy the ClinicScheduler-Offline-USB folder to a USB drive.';" ^
-  "Write-Host '  On any target PC with Docker Desktop, double-click start.bat';" ^
-  "Write-Host '  or run ./start.sh - works 100% OFFLINE.';" ^
-  "Write-Host '========================================================';"
+for %%I in ("..\ClinicScheduler-Offline-USB\offline-images\clinic-scheduler-images.tar") do set "TAR_FULL=%%~fI" & set "TAR_BYTES=%%~zI"
+echo.
+echo ========================================================
+echo   OFFLINE USB BUNDLE READY
+echo ========================================================
+echo   Folder:   ..\ClinicScheduler-Offline-USB
+echo   Tarball:  %TAR_FULL% (%TAR_BYTES% bytes)
+echo.
+echo   Copy the ClinicScheduler-Offline-USB folder to a USB drive.
+echo   On any target PC with Docker Desktop, double-click start.bat
+echo   or run ./start.sh - works 100%% OFFLINE.
+echo ========================================================
 
 pause
 exit /b 0

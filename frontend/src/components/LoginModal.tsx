@@ -172,12 +172,6 @@ export const LoginModal: React.FC<Props> = ({ onSuccess, signedOutNotice = false
               </div>
             </div>
           )}
-          <div className="mt-5 pt-3 border-t border-slate-100 text-center text-[11px] text-slate-400">
-            {language === 'fa' ? 'توسعه‌یافته توسط ' : 'Built by '}
-            <span className="font-semibold text-slate-500">aminestman</span>
-            {language === 'fa' ? ' و ' : ' & '}
-            <span className="font-semibold text-slate-500">Antigravity</span>
-          </div>
         </div>
       </div>
     </div>

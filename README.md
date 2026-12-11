@@ -1,5 +1,5 @@
 # Clinic Scheduler — Appointment & Surgery Management Platform
-### White-Label Clinical Scheduling & Operating Room Pipeline — Built by **[aminestman](https://github.com/mmansori85) & Antigravity**
+### White-Label Clinical Scheduling & Operating Room Pipeline
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue.svg)](https://www.typescriptlang.org/)
 [![Fastify](https://img.shields.io/badge/Fastify-5.2-black.svg)](https://www.fastify.io/)
@@ -13,7 +13,7 @@
 
 ## 1. Executive Summary & Clinical Mission
 
-**Clinic Scheduler** (created by **[aminestman](https://github.com/mmansori85)** in collaboration with **Antigravity**) is a white-label, enterprise-grade appointment and surgery management platform designed for individual physicians and surgeons operating across multiple facilities — private clinics, hospital operating rooms (ORs), and outpatient surgical suites.
+**Clinic Scheduler** is a white-label, enterprise-grade appointment and surgery management platform designed for individual physicians and surgeons operating across multiple facilities — private clinics, hospital operating rooms (ORs), and outpatient surgical suites.
 
 On first launch, an interactive **Setup Wizard** personalizes the entire application with the doctor's own name (English & Farsi), clinic name, specialty, custom logo, and accent color theme.
 
@@ -112,7 +112,7 @@ The included `.gitignore` automatically excludes `node_modules/`, `dist/`, `.env
 cd ortho-surgeon-platform
 git init
 git add .
-git commit -m "Initial release — Clinic Scheduler by aminestman & Antigravity"
+git commit -m "Initial release — Clinic Scheduler"
 git branch -M main
 git remote add origin https://github.com/mmansori85/clinic-scheduler.git
 git push -u origin main
@@ -180,14 +180,10 @@ Ensure **Node.js** (v18+), **npm** (v9+), and **PostgreSQL** (v14+) are installe
 
 ---
 
-## 8. Project Structure, Documentation & Credits
+## 8. Project Structure & Documentation
 
 - **[API_DOCUMENTATION.md](./API_DOCUMENTATION.md)** — Complete REST `/api/v1` & Socket.IO specification
 - **[DEPLOYMENT.md](./DEPLOYMENT.md)** — Production Docker, KMS key management, Nginx TLS, and PostgreSQL HA manual
-- **[LICENSE](./LICENSE)** — MIT License (`aminestman`)
+- **[LICENSE](./LICENSE)** — MIT License
 - `backend/` — Fastify 5 + TypeScript + PostgreSQL (`pg`) + Socket.IO API
 - `frontend/` — React 18 + Vite + Tailwind CSS + Solar Hijri & Bilingual UI
-
-### Credits
-- **Creator & Brand:** **aminestman** ([github.com/mmansori85](https://github.com/mmansori85))
-- **AI Engineering Partner:** **Antigravity** (architecture, backend invariants, Solar Hijri localization, & deployment automation)

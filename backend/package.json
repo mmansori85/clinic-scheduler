@@ -2,7 +2,6 @@
   "name": "ortho-backend",
   "version": "1.1.0",
   "description": "White-label Medical & Surgical Appointment Management Platform API",
-  "author": "aminestman (https://github.com/mmansori85)",
   "license": "MIT",
   "main": "dist/server.js",
   "scripts": {

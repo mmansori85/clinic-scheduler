@@ -283,13 +283,6 @@ const AppContent: React.FC = () => {
         <span>{displayDoctorName || t('surgeon_subtitle')}</span>
         <span>•</span>
         <span>{t('online_status')}</span>
-        <span className="text-slate-300">|</span>
-        <span className="text-slate-400">
-          {language === 'fa' ? 'توسعه‌یافته توسط ' : 'Powered by '}
-          <span className="font-semibold text-slate-600">aminestman</span>
-          {language === 'fa' ? ' و ' : ' & '}
-          <span className="font-semibold text-slate-600">Antigravity</span>
-        </span>
       </footer>
     </div>
   );

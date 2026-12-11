@@ -1,11 +1,10 @@
 @echo off
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
-title Clinic Scheduler - One-Click Launcher (by aminestman)
+title Clinic Scheduler - One-Click Launcher
 
 echo ========================================================
 echo   Clinic Scheduler - Appointment ^& Surgery Platform
-echo   Developed by aminestman ^& Antigravity
 echo   One-Click Setup and Launcher (Windows)
 echo ========================================================
 echo.
@@ -131,7 +130,7 @@ if %errorlevel% neq 0 (
 
 echo.
 echo ========================================================
-echo   Clinic Scheduler - by aminestman - is READY
+echo   Clinic Scheduler is READY
 echo ========================================================
 echo   URL:  http://localhost:%APP_PORT%
 echo.

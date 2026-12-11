@@ -393,31 +393,6 @@ export const GuidePage: React.FC<Props> = ({ currentUser, onNavigateTab }) => {
           })}
         </div>
       </div>
-
-      {/* About & Credits */}
-      <div className="bg-slate-50 rounded-2xl border border-slate-200/80 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <div>
-          {isFa ? (
-            <>
-              طراحی و توسعه توسط <span className="font-semibold text-slate-700">aminestman</span> با همکاری{' '}
-              <span className="font-semibold text-slate-700">Antigravity</span>
-            </>
-          ) : (
-            <>
-              Crafted by <span className="font-semibold text-slate-700">aminestman</span> in collaboration with{' '}
-              <span className="font-semibold text-slate-700">Antigravity</span>
-            </>
-          )}
-        </div>
-        <a
-          href="https://github.com/mmansori85"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-brand-600 hover:text-brand-700 font-mono text-[11px] hover:underline"
-        >
-          github.com/mmansori85
-        </a>
-      </div>
     </div>
   );
 };
