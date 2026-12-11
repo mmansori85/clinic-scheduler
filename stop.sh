@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")"
 
 echo "Stopping Clinic Scheduler containers (your database data is safely preserved)..."
 docker compose down

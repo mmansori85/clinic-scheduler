@@ -1,5 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
+cd /d "%~dp0"
 title Clinic Scheduler - One-Click Launcher (by aminestman)
 
 echo ========================================================
@@ -11,112 +12,107 @@ echo.
 
 :: 1. Verify Docker is installed
 where docker >nul 2>nul
-if %errorlevel% neq 0 (
-    echo [!] Docker Desktop is not installed on this computer.
-    echo.
-    echo     To run the platform with one click, please install Docker Desktop:
-    echo     https://www.docker.com/products/docker-desktop/
-    echo.
-    echo     Opening the download page in your browser...
-    start https://www.docker.com/products/docker-desktop/
-    echo.
-    pause
-    exit /b 1
-)
+if %errorlevel% neq 0 goto :no_docker
 
 :: 2. Verify Docker daemon is running
 docker info >nul 2>nul
+if %errorlevel% neq 0 goto :docker_not_running
+
+:: 3. Auto-generate .env with secure random cryptographic keys on first run
+if exist ".env" goto :read_env
+
+echo [*] First-time setup detected. Generating secure encryption keys...
+powershell -NoProfile -Command ^
+  "$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create();" ^
+  "function New-Hex($n) { $b = New-Object byte[] $n; $rng.GetBytes($b); return ($b | ForEach-Object { $_.ToString('x2') }) -join '' }" ^
+  "$content = @(" ^
+  "  'APP_PORT=8080'," ^
+  "  ('POSTGRES_PASSWORD=' + (New-Hex 16))," ^
+  "  ('JWT_SECRET=' + (New-Hex 32))," ^
+  "  ('NATIONAL_ID_ENCRYPTION_KEY=' + (New-Hex 32))," ^
+  "  ('NATIONAL_ID_HMAC_SECRET=' + (New-Hex 32))," ^
+  "  'AVAILABILITY_POLICY=reject'" ^
+  ") -join \"`r`n\";" ^
+  "[System.IO.File]::WriteAllText((Join-Path (Get-Location) '.env'), $content);"
 if %errorlevel% neq 0 (
-    echo [!] Docker Desktop is installed, but it is not running yet.
-    echo     Please open Docker Desktop, wait until it says "Engine running",
-    echo     and double-click start.bat again.
-    echo.
+    echo [ERROR] Failed to create .env configuration file.
+    pause
+    exit /b 1
+)
+echo [+] Created .env with unique 256-bit security keys.
+echo.
+
+:read_env
+set APP_PORT=8080
+set IMAGE_REGISTRY=
+for /f "usebackq tokens=1,* delims==" %%a in (".env") do (
+    if "%%a"=="APP_PORT" set "APP_PORT=%%b"
+    if "%%a"=="IMAGE_REGISTRY" set "IMAGE_REGISTRY=%%b"
+)
+if "%APP_PORT%"=="" set APP_PORT=8080
+
+:: 4. Choose Offline USB mode vs Online mode
+if exist "offline-images\clinic-scheduler-images.tar" goto :offline_mode
+goto :online_mode
+
+:offline_mode
+echo [*] Offline USB image bundle detected - Zero internet required.
+set NEED_LOAD=0
+docker image inspect postgres:16-alpine >nul 2>nul || set NEED_LOAD=1
+docker image inspect clinic-scheduler-api:latest >nul 2>nul || set NEED_LOAD=1
+docker image inspect clinic-scheduler-web:latest >nul 2>nul || set NEED_LOAD=1
+
+if "%NEED_LOAD%"=="0" (
+    echo [+] Pre-built Docker images already loaded locally.
+    goto :offline_up
+)
+
+echo [*] Loading pre-built Docker images from offline-images\clinic-scheduler-images.tar ...
+echo     This takes ~30-60 seconds on the first run.
+docker load -i "offline-images\clinic-scheduler-images.tar"
+if %errorlevel% neq 0 (
+    echo [ERROR] Failed to load offline Docker images.
     pause
     exit /b 1
 )
 
-:: 3. Auto-generate .env with secure random cryptographic keys on first run
-if not exist ".env" (
-    echo [*] First-time setup detected. Generating secure encryption keys...
-    powershell -NoProfile -Command ^
-      "$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create();" ^
-      "function New-Hex($n) { $b = New-Object byte[] $n; $rng.GetBytes($b); return ($b | ForEach-Object { $_.ToString('x2') }) -join '' }" ^
-      "$content = @(" ^
-      "  'APP_PORT=8080'," ^
-      "  ('POSTGRES_PASSWORD=' + (New-Hex 16))," ^
-      "  ('JWT_SECRET=' + (New-Hex 32))," ^
-      "  ('NATIONAL_ID_ENCRYPTION_KEY=' + (New-Hex 32))," ^
-      "  ('NATIONAL_ID_HMAC_SECRET=' + (New-Hex 32))," ^
-      "  'AVAILABILITY_POLICY=reject'" ^
-      ") -join \"`r`n\";" ^
-      "[System.IO.File]::WriteAllText((Join-Path (Get-Location) '.env'), $content);"
-    echo [+] Created .env with unique 256-bit security keys.
+:offline_up
+echo [*] Starting Clinic Scheduler in 100%% Offline Mode...
+docker compose up -d --no-build
+if %errorlevel% neq 0 (
     echo.
+    echo [ERROR] Failed to start containers. Please check the error message above.
+    pause
+    exit /b 1
 )
+goto :wait_health
 
-:: Read APP_PORT and optional IMAGE_REGISTRY from .env
-set APP_PORT=8080
-set IMAGE_REGISTRY=
-for /f "tokens=1,* delims==" %%a in (.env) do (
-    if "%%a"=="APP_PORT" set APP_PORT=%%b
-    if "%%a"=="IMAGE_REGISTRY" set IMAGE_REGISTRY=%%b
-)
+:online_mode
+echo [*] Starting Clinic Scheduler - Database, API, and Web Interface...
+echo     Note: The first launch may take 2-4 minutes while components download.
+echo.
+docker compose up -d --build
+if %errorlevel% equ 0 goto :wait_health
 
-:: 4. Start containers: Offline USB bundle first, otherwise Online build with mirror fallback
-if exist "offline-images\clinic-scheduler-images.tar" (
-    echo [*] Offline USB image bundle detected! (Zero internet required)
-    set NEED_LOAD=0
-    docker image inspect postgres:16-alpine >nul 2>nul || set NEED_LOAD=1
-    docker image inspect clinic-scheduler-api:latest >nul 2>nul || set NEED_LOAD=1
-    docker image inspect clinic-scheduler-web:latest >nul 2>nul || set NEED_LOAD=1
+if not "%IMAGE_REGISTRY%"=="" goto :start_failed
 
-    if "!NEED_LOAD!"=="1" (
-        echo [*] Loading pre-built Docker images from offline-images\clinic-scheduler-images.tar ...
-        echo     This takes ~30-60 seconds on the first run.
-        docker load -i "offline-images\clinic-scheduler-images.tar"
-        if !errorlevel! neq 0 (
-            echo [!] Failed to load offline Docker images.
-            pause
-            exit /b 1
-        )
-    ) else (
-        echo [+] Pre-built Docker images already loaded locally.
-    )
+echo.
+echo [WARN] Direct Docker Hub connection failed. Retrying via ArvanCloud mirror docker.arvancloud.ir ...
+echo.
+set "IMAGE_REGISTRY=docker.arvancloud.ir/"
+set "POSTGRES_IMAGE=docker.arvancloud.ir/postgres:16-alpine"
+docker compose up -d --build
+if %errorlevel% equ 0 goto :wait_health
 
-    echo [*] Starting Clinic Scheduler in 100%% Offline Mode...
-    docker compose up -d --no-build
-    if !errorlevel! neq 0 (
-        echo.
-        echo [!] Failed to start containers. Please check the error message above.
-        pause
-        exit /b 1
-    )
-) else (
-    echo [*] Starting Clinic Scheduler (Database, API, and Web Interface)...
-    echo     Note: The first launch may take 2-4 minutes while components download.
-    echo.
-    docker compose up -d --build
-    if !errorlevel! neq 0 (
-        if "!IMAGE_REGISTRY!"=="" (
-            echo.
-            echo [!] Direct Docker Hub connection failed. Retrying automatically via ArvanCloud mirror (docker.arvancloud.ir)...
-            echo.
-            set "IMAGE_REGISTRY=docker.arvancloud.ir/"
-            set "POSTGRES_IMAGE=docker.arvancloud.ir/postgres:16-alpine"
-            docker compose up -d --build
-        )
-        if !errorlevel! neq 0 (
-            echo.
-            echo [!] Failed to start containers.
-            echo     If you are behind a VPN/proxy, configure Docker Desktop -^> Settings -^> Resources -^> Proxies,
-            echo     or use an Offline USB Bundle generated by export-offline-usb.bat.
-            pause
-            exit /b 1
-        )
-    )
-)
+:start_failed
+echo.
+echo [ERROR] Failed to start containers.
+echo     If you are behind a VPN/proxy, configure Docker Desktop Settings ^> Resources ^> Proxies,
+echo     or use an Offline USB Bundle generated by export-offline-usb.bat.
+pause
+exit /b 1
 
-:: 5. Wait for the application health check
+:wait_health
 echo.
 echo [*] Waiting for Clinic Scheduler to finish initializing...
 powershell -NoProfile -Command ^
@@ -126,9 +122,8 @@ powershell -NoProfile -Command ^
   "  Start-Sleep -Seconds 2;" ^
   "}" ^
   "exit 1"
-
 if %errorlevel% neq 0 (
-    echo [!] The app is taking longer than expected to start.
+    echo [WARN] The app is taking longer than expected to start.
     echo     You can view logs with: docker compose logs -f
     pause
     exit /b 1
@@ -136,7 +131,7 @@ if %errorlevel% neq 0 (
 
 echo.
 echo ========================================================
-echo   Clinic Scheduler (by aminestman) is READY!
+echo   Clinic Scheduler - by aminestman - is READY
 echo ========================================================
 echo   URL:  http://localhost:%APP_PORT%
 echo.
@@ -149,3 +144,24 @@ echo.
 
 start http://localhost:%APP_PORT%
 pause
+exit /b 0
+
+:no_docker
+echo [ERROR] Docker Desktop is not installed on this computer.
+echo.
+echo     To run the platform with one click, please install Docker Desktop:
+echo     https://www.docker.com/products/docker-desktop/
+echo.
+echo     Opening the download page in your browser...
+start https://www.docker.com/products/docker-desktop/
+echo.
+pause
+exit /b 1
+
+:docker_not_running
+echo [ERROR] Docker Desktop is installed, but it is not running yet.
+echo     Please open Docker Desktop, wait until it says "Engine running",
+echo     and double-click start.bat again.
+echo.
+pause
+exit /b 1

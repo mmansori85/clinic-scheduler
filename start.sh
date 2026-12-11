@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")"
 
 echo "========================================================"
 echo "  Clinic Scheduler — Appointment & Surgery Platform"
@@ -10,15 +11,15 @@ echo ""
 
 # 1. Verify Docker is installed
 if ! command -v docker >/dev/null 2>&1; then
-  echo "[!] Docker is not installed on this machine."
-  echo "    Please install Docker Desktop: https://www.docker.com/products/docker-desktop/"
+  echo "[ERROR] Docker is not installed on this machine."
+  echo "        Please install Docker Desktop: https://www.docker.com/products/docker-desktop/"
   exit 1
 fi
 
 # 2. Verify Docker daemon is running
 if ! docker info >/dev/null 2>&1; then
-  echo "[!] Docker is installed, but not running."
-  echo "    Please open Docker Desktop (or start the docker service) and run ./start.sh again."
+  echo "[ERROR] Docker is installed, but not running."
+  echo "        Please open Docker Desktop (or start the docker service) and run ./start.sh again."
   exit 1
 fi
 
@@ -73,7 +74,7 @@ else
   if ! docker compose up -d --build; then
     if [ -z "$IMAGE_REGISTRY" ]; then
       echo ""
-      echo "[!] Direct Docker Hub connection failed. Retrying via ArvanCloud mirror (docker.arvancloud.ir)..."
+      echo "[WARN] Direct Docker Hub connection failed. Retrying via ArvanCloud mirror (docker.arvancloud.ir)..."
       IMAGE_REGISTRY="docker.arvancloud.ir/" POSTGRES_IMAGE="docker.arvancloud.ir/postgres:16-alpine" docker compose up -d --build
     else
       exit 1
@@ -94,8 +95,8 @@ for i in $(seq 1 45); do
 done
 
 if [ "$READY" -ne 1 ]; then
-  echo "[!] The app is taking longer than expected to start."
-  echo "    Check logs with: docker compose logs -f"
+  echo "[WARN] The app is taking longer than expected to start."
+  echo "       Check logs with: docker compose logs -f"
   exit 1
 fi
 

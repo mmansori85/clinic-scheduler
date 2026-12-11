@@ -1,0 +1,4 @@
+# Enforce platform-appropriate line endings
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf

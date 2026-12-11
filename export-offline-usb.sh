@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")"
 
 echo "========================================================"
 echo "  Clinic Scheduler - 100% Offline USB Bundle Creator"
@@ -9,7 +10,7 @@ echo "========================================================"
 echo ""
 
 if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
-  echo "[!] Docker must be installed and running on this machine."
+  echo "[ERROR] Docker must be installed and running on this machine."
   exit 1
 fi
 
